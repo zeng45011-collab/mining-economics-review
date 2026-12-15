@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《矿业经济学》期末速成复习系统 &amp; 全真模拟题库</title>
+  <!-- KaTeX 公式渲染 (含多源兜底) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部导航工具栏 -->
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <button id="btnToggleSidebar" class="icon-btn" title="折叠/展开目录" aria-label="折叠或展开目录">☰</button>
+      <div class="brand">
+        <span class="brand-badge">期末速成</span>
+        <h1>《矿业经济学》复习全书 &amp; 模拟题库</h1>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="搜索知识点、公式、原题关键词（如：弹性、NPV、荷兰病、三率）..." />
+        <button id="btnClearSearch" class="clear-btn hidden" title="清除搜索">✕</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btnToggleAllAnswers" class="btn btn-secondary" data-state="hidden" title="一键显示或隐藏当前页面全部答案与填空关键字">
+        👁️ 全部显示答案
+      </button>
+      <div class="print-menu-wrap">
+        <button id="btnPrintCurrent" class="btn btn-primary" title="将当前视图导出为排版精美的 PDF">
+          🖨️ 导出当前 PDF
+        </button>
+        <button id="btnPrintAll" class="btn btn-outline" title="展开并导出全套4大模块（速通手册+计算专题+题库+2套模拟卷）为PDF">
+          📚 导出全套 PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- 左侧固定导航栏 -->
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sidebar-section">
+        <div class="sidebar-label">复习模块切换</div>
+        <nav class="module-nav" id="moduleNav">
+          <button class="nav-item active" data-module="overview">
+            <span class="nav-ico">🎯</span>
+            <span class="nav-text">考情总览 &amp; 突击路线</span>
+          </button>
+          <button class="nav-item" data-module="module1">
+            <span class="nav-ico">📖</span>
+            <span class="nav-text">模块1：核心考点速通</span>
+          </button>
+          <button class="nav-item" data-module="module2">
+            <span class="nav-ico">🧮</span>
+            <span class="nav-text">模块2：计算题专项(30分)</span>
+            <span class="nav-pill hot">必考弹性</span>
+          </button>
+          <button class="nav-item" data-module="module3">
+            <span class="nav-ico">📝</span>
+            <span class="nav-text">模块3：分题型刷题库</span>
+          </button>
+          <button class="nav-item" data-module="module4">
+            <span class="nav-ico">🏆</span>
+            <span class="nav-text">模块4：全真模拟卷(2套)</span>
+            <span class="nav-pill">100分</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-section" id="subNavSection">
+        <div class="sidebar-label" id="subNavTitle">当前章节目录</div>
+        <div id="subNavList" class="sub-nav-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="exam-blueprint-mini">
+          <div class="bp-title">📊 期末分值构成 (100分)</div>
+          <div class="bp-grid">
+            <span>填空 20×0.5</span><strong>10分</strong>
+            <span>单选 10×1</span><strong>10分</strong>
+            <span>多选 5×2</span><strong>10分</strong>
+            <span>判断 10×1</span><strong>10分</strong>
+            <span>简答 3×5</span><strong>15分</strong>
+            <span class="bp-hot">计算 3×10 (含弹性)</span><strong class="bp-hot">30分</strong>
+            <span>案例 1×15</span><strong>15分</strong>
+          </div>
+        </div>
+        <div class="study-progress">
+          <div class="progress-head">
+            <span>已复习打卡</span>
+            <span id="progressText">0 / 0</span>
+          </div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main id="mainContent" class="main-content">
+      <!-- 筛选条（动态按模块显示） -->
+      <div id="filterBar" class="filter-bar no-print hidden"></div>
+
+      <!-- 屏幕动态视图容器 -->
+      <div id="viewContainer" class="view-container"></div>
+
+      <!-- 全套打印专用容器（仅在点击“导出全套 PDF”打印时填充显示） -->
+      <div id="printAllContainer" class="print-all-container"></div>
+    </main>
+  </div>
+
+  <!-- 返回顶部按钮 -->
+  <button id="btnBackTop" class="back-top no-print hidden" title="返回顶部">↑</button>
+
+  <!-- 提示条 -->
+  <div id="toast" class="toast no-print hidden"></div>
+
+  <!-- 数据文件（纯全局对象挂载，双击 file:// 零跨域报错） -->
+  <script>
+    window.MINING_DATA = {};
+  </script>
+  <script src="data/module1_handbook.js"></script>
+  <script src="data/module2_calculations.js"></script>
+  <script src="data/module3_question_bank.js"></script>
+  <script src="data/module4_mock_exams.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
